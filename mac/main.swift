@@ -397,6 +397,23 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.mainMenu = main
     }
 
+    private func sponsorRow() -> NSStackView {
+        func link(_ title: String, _ action: Selector) -> NSButton {
+            let b = NSButton(title: title, target: self, action: action)
+            b.isBordered = false
+            b.attributedTitle = NSAttributedString(string: title, attributes: [
+                .foregroundColor: NSColor.linkColor, .font: NSFont.systemFont(ofSize: 11, weight: .medium)])
+            return b
+        }
+        let row = NSStackView(views: [label("Sponsored by"),
+                                      link("mubashirhussain.com", #selector(openSite)),
+                                      link("Mubashir Gaming", #selector(openChannel))])
+        row.orientation = .horizontal; row.spacing = 8
+        return row
+    }
+    @objc private func openSite() { NSWorkspace.shared.open(URL(string: "https://mubashirhussain.com")!) }
+    @objc private func openChannel() { NSWorkspace.shared.open(URL(string: "https://www.youtube.com/@mubashirgaming01")!) }
+
     private func label(_ s: String) -> NSTextField {
         let t = NSTextField(labelWithString: s)
         t.font = .systemFont(ofSize: 11, weight: .medium)
@@ -405,7 +422,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func buildWindow() {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 356),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 396),
                           styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
         window.title = "Game Sound Monitor"
         window.delegate = self
@@ -437,7 +454,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             label("HEADPHONES (OUTPUT)"), outPop,
             label("VOLUME"), slider,
             label("LEVEL"), level,
-            buttons, autoStart, atLogin, status,
+            buttons, autoStart, atLogin, status, sponsorRow(),
         ])
         stack.orientation = .vertical
         stack.alignment = .leading

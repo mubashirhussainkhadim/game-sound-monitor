@@ -5,6 +5,11 @@
 Hear your console in your headphones. It takes the audio from a USB capture card and plays it in the
 headphones you choose, with a volume slider and a level meter. For macOS and Windows.
 
+## Sponsors
+
+- **[mubashirhussain.com](https://mubashirhussain.com)**
+- **[Mubashir Gaming](https://www.youtube.com/@mubashirgaming01)** on YouTube
+
 ## Download
 
 Get the latest zip from the **Releases** page.

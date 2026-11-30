@@ -172,7 +172,7 @@ sealed class MainForm : Form
         Font = new Font("Segoe UI", 9f);
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(380, 400);
+        ClientSize = new Size(380, 420);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
@@ -196,6 +196,12 @@ sealed class MainForm : Form
         Controls.Add(button); Controls.Add(refresh); y += 40;
         Add(autoStart, 22, 2); Add(atLogin, 22, 8); Add(status, 40, 0);
         AcceptButton = button;
+
+        var sponsor = new FlowLayoutPanel { WrapContents = false };
+        sponsor.Controls.Add(new Label { Text = "Sponsored by", AutoSize = true, ForeColor = SystemColors.GrayText });
+        sponsor.Controls.Add(Link("mubashirhussain.com", "https://mubashirhussain.com"));
+        sponsor.Controls.Add(Link("Mubashir Gaming", "https://www.youtube.com/@mubashirgaming01"));
+        y += 4; Add(sponsor, 22, 0);
 
         volume.Value = Math.Clamp(settings.Volume, 0, 100);
         autoStart.Checked = settings.AutoStart;
@@ -230,6 +236,17 @@ sealed class MainForm : Form
         watchdog.Start();
         Shown += (_, _) => { if (autoStart.Checked) StartSound(); };
         FormClosed += (_, _) => monitor.Dispose();
+    }
+
+    static LinkLabel Link(string text, string url)
+    {
+        var link = new LinkLabel { Text = text, AutoSize = true };
+        link.LinkClicked += (_, _) =>
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch { /* no browser available */ }
+        };
+        return link;
     }
 
     List<Device> List(DataFlow flow)
