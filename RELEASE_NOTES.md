@@ -2,10 +2,10 @@
 
 Game Sound Monitor plays your USB capture card in your headphones, on macOS and Windows.
 
-- Sponsor links in the app.
-- New app icon and a Windows version.
-- macOS: universal build (Apple silicon and Intel).
-- A saved input or output is never swapped for another device. The app waits and reconnects.
+New in 2.2.0:
+
+- macOS: can be controlled from the [USB Hub Manager](https://github.com/mubashirhussainkhadim/usb-hub-manager) menu bar app: game sound on/off, volume, and opening the window.
+- Windows: no changes, version number only.
 
 The macOS app is not notarized and the Windows exe is not code-signed; see the README for the first launch.
 The Windows version has been build-checked but not yet tested with real audio hardware.

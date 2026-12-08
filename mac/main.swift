@@ -289,6 +289,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var wantRunning = false        // the user wants sound on; reconnects keep it on
     private var restartPending = false
     private var watchdog: Timer?
+    private var stateTimer: Timer?
+    private var lastState = ""
     private let level = NSLevelIndicator()
     private let status = NSTextField(labelWithString: "")
     private var inputs: [AVCaptureDevice] = []
@@ -348,8 +350,33 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.devicesChanged()
         }
 
+        // Remote control from the USB Hub Manager menu bar app: start / stop / show / volume:0.8
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(remote(_:)),
+            name: Notification.Name("com.mubashir.gamesoundmonitor.cmd"), object: nil,
+            suspensionBehavior: .deliverImmediately)
+        stateTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.publishState() }
+
         NSApp.activate(ignoringOtherApps: true)
         if autoStart.state == .on { start() }
+        publishState()
+    }
+
+    @objc private func remote(_ n: Notification) {
+        let cmd = n.object as? String ?? ""
+        if cmd == "start" { if !wantRunning { start() } }
+        else if cmd == "stop" { stop() }
+        else if cmd == "show" { window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
+        else if cmd.hasPrefix("volume:"), let v = Double(cmd.dropFirst(7)) {
+            slider.doubleValue = min(1, max(0, v)); volumeChanged()
+        }
+        publishState()
+    }
+
+    /// Lets the menu bar app show what this app is doing (read from our defaults domain).
+    private func publishState() {
+        let state = !wantRunning ? "stopped" : (monitor.running ? "playing" : "waiting")
+        let text = "\(state)|\(Int((slider.doubleValue * 100).rounded()))|\(status.stringValue)"
+        if text != lastState { lastState = text; defaults.set(text, forKey: "remoteState") }
     }
 
     private func scheduleRestart(_ why: String) {
@@ -384,7 +411,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
-    func applicationWillTerminate(_ n: Notification) { monitor.stop() }
+    func applicationWillTerminate(_ n: Notification) { monitor.stop(); defaults.set("stopped|0|", forKey: "remoteState") }
 
     private func buildMenu() {
         let main = NSMenu()
